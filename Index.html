@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Formulário — Supabase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100 flex justify-center items-center p-4">
+  <div class="bg-white rounded-3xl shadow-xl p-6 max-w-lg w-full">
+    <h1 class="text-2xl font-bold mb-4 text-center">Cadastro</h1>
+    <form id="formulario" class="space-y-4">
+      <input type="text" name="nome" placeholder="Nome" class="border p-2 w-full rounded" required>
+      <input type="email" name="email" placeholder="E-mail" class="border p-2 w-full rounded" required>
+      <textarea name="mensagem" placeholder="Mensagem" class="border p-2 w-full rounded"></textarea>
+      <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded w-full">Enviar</button>
+    </form>
+    <p id="status" class="mt-4 text-center text-sm text-gray-600"></p>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+
+    const SUPABASE_URL = "https://ijfqwmydddommkbkgnot.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqZnF3bXlkZGRvbW1rYmtnbm90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTUyNzgzOTQsImV4cCI6MjA3MDg1NDM5NH0.hUdhk6Swzoupr4FCTHKcJsNCAgYRS0E5rMQA6PK24qY";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById("formulario");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nome = e.target.nome.value;
+      const email = e.target.email.value;
+      const mensagem = e.target.mensagem.value;
+
+      const { error } = await supabase.from("respostas").insert([{ nome, email, mensagem }]);
+
+      if (error) {
+        statusEl.textContent = "Erro ao enviar os dados.";
+        statusEl.className = "text-sm text-red-600 mt-4 text-center";
+      } else {
+        statusEl.textContent = "Enviado com sucesso!";
+        statusEl.className = "text-sm text-green-600 mt-4 text-center";
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
